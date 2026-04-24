@@ -168,9 +168,7 @@
             canvasHeight: 800,
             playerWidth: 50,
             playerHeight: 40,
-            playerMaxSpeed: 4, // 降低最大移动速度
-            playerAcceleration: 0.3, // 加速度
-            playerDeceleration: 0.2, // 减速度（松开按键时的减速）
+            playerMoveSpeed: 1.8, // 极慢的固定移动速度，确保不会跳过敌人
             bulletWidth: 4,
             bulletHeight: 15,
             bulletSpeed: 12,
@@ -332,8 +330,7 @@
                     x: CONFIG.canvasWidth / 2 - CONFIG.playerWidth / 2,
                     y: CONFIG.canvasHeight - CONFIG.playerHeight - 20,
                     width: CONFIG.playerWidth,
-                    height: CONFIG.playerHeight,
-                    velocityX: 0 // 水平速度，用于平滑移动
+                    height: CONFIG.playerHeight
                 };
 
                 // 隐藏开始界面
@@ -421,51 +418,24 @@
                 this.checkGameOver();
             }
 
-            // 更新玩家位置（平滑移动逻辑）
+            // 更新玩家位置（极慢固定速度，松开按键立刻停止）
             updatePlayer() {
-                // 处理输入和加速度
+                // 只有按下按键时才移动，松开按键立刻停止（完全无惯性）
                 if (this.keys.left && !this.keys.right) {
-                    // 向左加速
-                    this.player.velocityX -= CONFIG.playerAcceleration;
-                    // 限制最大速度
-                    if (this.player.velocityX < -CONFIG.playerMaxSpeed) {
-                        this.player.velocityX = -CONFIG.playerMaxSpeed;
-                    }
+                    // 向左移动，使用极慢的固定速度
+                    this.player.x -= CONFIG.playerMoveSpeed;
                 } else if (this.keys.right && !this.keys.left) {
-                    // 向右加速
-                    this.player.velocityX += CONFIG.playerAcceleration;
-                    // 限制最大速度
-                    if (this.player.velocityX > CONFIG.playerMaxSpeed) {
-                        this.player.velocityX = CONFIG.playerMaxSpeed;
-                    }
-                } else {
-                    // 没有输入或同时按下左右键，应用减速
-                    if (this.player.velocityX > 0) {
-                        // 向右移动时减速
-                        this.player.velocityX -= CONFIG.playerDeceleration;
-                        if (this.player.velocityX < 0) {
-                            this.player.velocityX = 0;
-                        }
-                    } else if (this.player.velocityX < 0) {
-                        // 向左移动时减速
-                        this.player.velocityX += CONFIG.playerDeceleration;
-                        if (this.player.velocityX > 0) {
-                            this.player.velocityX = 0;
-                        }
-                    }
+                    // 向右移动，使用极慢的固定速度
+                    this.player.x += CONFIG.playerMoveSpeed;
                 }
+                // 没有输入或同时按下左右键时，完全不移动（松开立刻停止）
 
-                // 应用速度到位置
-                this.player.x += this.player.velocityX;
-
-                // 边界检查
+                // 边界检查，防止移出屏幕
                 if (this.player.x < 0) {
                     this.player.x = 0;
-                    this.player.velocityX = 0; // 碰到边界时停止
                 }
                 if (this.player.x > CONFIG.canvasWidth - this.player.width) {
                     this.player.x = CONFIG.canvasWidth - this.player.width;
-                    this.player.velocityX = 0; // 碰到边界时停止
                 }
             }
 
